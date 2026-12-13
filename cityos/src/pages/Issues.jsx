@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { AlertCircle, CheckCircle, Clock, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useIssues } from '../context/IssuesContext';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock, CardSkeleton } from '../components/ui/Skeleton';
 
 const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved'];
 
 const Issues = ({ darkMode }) => {
   const { user } = useAuth();
   const { issues, addIssue, updateStatus, stats } = useIssues();
+  const { loading } = useInitialLoad();
   const isAdmin = user?.role === 'admin';
 
   const [showModal, setShowModal] = useState(false);
@@ -60,6 +63,25 @@ const Issues = ({ darkMode }) => {
         </button>
       </header>
 
+      {loading ? (
+        <div className="space-y-8">
+          {isAdmin && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <CardSkeleton darkMode={darkMode} />
+              <CardSkeleton darkMode={darkMode} />
+              <CardSkeleton darkMode={darkMode} />
+              <CardSkeleton darkMode={darkMode} />
+            </div>
+          )}
+          <div className={`${card} rounded-xl border shadow-lg p-6 space-y-4`}>
+            <SkeletonBlock darkMode={darkMode} className="h-6 w-44" />
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <SkeletonBlock key={idx} darkMode={darkMode} className="h-16 w-full" />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
       {/* ── Admin only: Stats Cards ── */}
       {isAdmin && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -152,6 +174,8 @@ const Issues = ({ darkMode }) => {
           ))}
         </div>
       </div>
+        </>
+      )}
 
       {/* ── Report Modal ── */}
       {showModal && (

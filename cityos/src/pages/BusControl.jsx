@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle, AlertTriangle, XCircle, RefreshCw } from 'lucide-react';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock, CardSkeleton } from '../components/ui/Skeleton';
 
 const INITIAL_BUSES = [
   { id: 'DL-001', route: '101', from: 'ISBT Kashmere Gate', to: 'Dwarka Sector 21',  status: 'On Time',  delay: 0,  passengers: 42, driver: 'Ram Singh'    },
@@ -21,6 +23,7 @@ const statusConfig = {
 const BusControl = ({ darkMode }) => {
   const [buses, setBuses] = useState(INITIAL_BUSES);
   const [filter, setFilter] = useState('All');
+  const { loading, triggerReload } = useInitialLoad();
 
   const card = darkMode
     ? 'bg-[#1A2235] border-[#2A3441] text-white'
@@ -34,10 +37,12 @@ const BusControl = ({ darkMode }) => {
   const filtered = filter === 'All' ? buses : buses.filter(b => b.status === filter);
 
   const handleRefresh = () => {
-    setBuses(prev => prev.map(b => ({
-      ...b,
-      passengers: b.status === 'Cancelled' ? 0 : Math.min(80, Math.max(10, b.passengers + Math.floor(Math.random() * 10 - 5))),
-    })));
+    triggerReload(() => {
+      setBuses(prev => prev.map(b => ({
+        ...b,
+        passengers: b.status === 'Cancelled' ? 0 : Math.min(80, Math.max(10, b.passengers + Math.floor(Math.random() * 10 - 5))),
+      })));
+    });
   };
 
   return (
@@ -55,6 +60,22 @@ const BusControl = ({ darkMode }) => {
         </button>
       </header>
 
+      {loading ? (
+        <div className="space-y-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+          </div>
+          <div className={`${card} p-6 rounded-xl border shadow-lg space-y-3`}>
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <SkeletonBlock key={idx} darkMode={darkMode} className="h-12 w-full" />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div className={`${card} p-5 rounded-xl border shadow-lg`}>
@@ -131,6 +152,8 @@ const BusControl = ({ darkMode }) => {
           })}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

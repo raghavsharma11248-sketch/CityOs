@@ -3,6 +3,8 @@ import { Zap, AlertTriangle, CheckCircle, RefreshCw } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
 } from 'recharts';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock, CardSkeleton } from '../components/ui/Skeleton';
 
 const ZONES = [
   { id: 'Z1', name: 'North Delhi',   area: 'Rohini, Pitampura, Shalimar Bagh', status: 'Normal',      load: 72, lastUpdated: '2 min ago' },
@@ -21,6 +23,7 @@ const statusConfig = {
 
 const ElectricityMonitor = ({ darkMode }) => {
   const [zones, setZones] = useState(ZONES);
+  const { loading, triggerReload } = useInitialLoad();
 
   const card = darkMode
     ? 'bg-[#1A2235] border-[#2A3441] text-white'
@@ -32,13 +35,15 @@ const ElectricityMonitor = ({ darkMode }) => {
 
   const chartData = zones.map(z => ({ name: z.name.replace(' Delhi', ''), load: z.load, status: z.status }));
 
-  // Simulate refresh (random fluctuation)
+  // Simulate refresh (random fluctuation) with skeleton loading
   const handleRefresh = () => {
-    setZones(prev => prev.map(z => ({
-      ...z,
-      load: z.status === 'Outage' ? 0 : Math.min(99, Math.max(40, z.load + Math.floor(Math.random() * 10 - 5))),
-      lastUpdated: 'Just now',
-    })));
+    triggerReload(() => {
+      setZones(prev => prev.map(z => ({
+        ...z,
+        load: z.status === 'Outage' ? 0 : Math.min(99, Math.max(40, z.load + Math.floor(Math.random() * 10 - 5))),
+        lastUpdated: 'Just now',
+      })));
+    });
   };
 
   return (
@@ -56,6 +61,28 @@ const ElectricityMonitor = ({ darkMode }) => {
         </button>
       </header>
 
+      {loading ? (
+        <div className="space-y-8">
+          <div className="grid grid-cols-3 gap-4">
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className={`${card} p-5 rounded-xl border shadow-lg space-y-3`}>
+                <SkeletonBlock darkMode={darkMode} className="h-5 w-36" />
+                <SkeletonBlock darkMode={darkMode} className="h-3 w-52" />
+                <SkeletonBlock darkMode={darkMode} className="h-2 w-full" />
+              </div>
+            ))}
+          </div>
+          <div className={`${card} p-6 rounded-xl border shadow-lg`}>
+            <SkeletonBlock darkMode={darkMode} className="h-56 w-full" />
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-4 mb-8">
         <div className={`${card} p-5 rounded-xl border shadow-lg`}>
@@ -130,6 +157,8 @@ const ElectricityMonitor = ({ darkMode }) => {
           </ResponsiveContainer>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

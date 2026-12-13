@@ -2,6 +2,8 @@ import React from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock } from '../components/ui/Skeleton';
 
 // Custom colored dot marker — CDN pe depend nahi karta
 const makeIcon = (color) =>
@@ -40,7 +42,8 @@ const statusCircleColor = {
   Normal:   'rgba(34,197,94,0.10)',
 };
 
-const Traffic = () => {
+const Traffic = ({ darkMode = true }) => {
+  const { loading } = useInitialLoad();
   const center = [28.6139, 77.2090];
 
   const heavy    = TRAFFIC_POINTS.filter(p => p.status === 'Heavy').length;
@@ -71,6 +74,9 @@ const Traffic = () => {
       </div>
 
       {/* Map */}
+      {loading ? (
+        <SkeletonBlock darkMode={darkMode} className="flex-1 w-full rounded-xl min-h-[400px]" />
+      ) : (
       <div className="flex-1 bg-[#1A2235] rounded-xl border border-[#2A3441] shadow-lg overflow-hidden relative z-0">
         <MapContainer center={center} zoom={11} style={{ height: '100%', width: '100%' }}>
           <TileLayer
@@ -102,6 +108,7 @@ const Traffic = () => {
           ))}
         </MapContainer>
       </div>
+      )}
     </div>
   );
 };

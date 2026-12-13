@@ -1,5 +1,7 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Moon } from 'lucide-react';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock, CardSkeleton } from '../components/ui/Skeleton';
 
 const data = [
   { time: '00:00', traffic: 30 },
@@ -12,12 +14,32 @@ const data = [
 ];
 
 const Dashboard = ({ darkMode, setDarkMode }) => {
+  const { loading } = useInitialLoad();
+
   return (
     <div>
       <header className="mb-8">
         <h1 className="text-3xl font-bold">City Overview</h1>
         <p className={`${darkMode ? 'text-gray-400' : 'text-gray-600'} mt-1`}>Welcome to Delhi.OS Command Center.</p>
       </header>
+
+      {loading ? (
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+          </div>
+          <div className={`${darkMode ? 'bg-dark-card border-dark-border' : 'bg-white border-gray-200'} p-6 rounded-xl border shadow-lg`}>
+            <SkeletonBlock darkMode={darkMode} className="h-10 w-full" />
+          </div>
+          <div className={`${darkMode ? 'bg-dark-card border-dark-border' : 'bg-white border-gray-200'} p-6 rounded-xl border shadow-lg space-y-4`}>
+            <SkeletonBlock darkMode={darkMode} className="h-6 w-52" />
+            <SkeletonBlock darkMode={darkMode} className="h-72 w-full" />
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* Top Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -76,6 +98,8 @@ const Dashboard = ({ darkMode, setDarkMode }) => {
           </ResponsiveContainer>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

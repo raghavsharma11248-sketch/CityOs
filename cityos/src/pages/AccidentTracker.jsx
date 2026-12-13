@@ -3,6 +3,8 @@ import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Clock } from 'lucide-react';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock, CardSkeleton } from '../components/ui/Skeleton';
 
 // Custom accident marker — red pulsing dot, no CDN needed
 const makeAccidentIcon = (severity) => {
@@ -37,6 +39,7 @@ const severityConfig = {
 };
 
 const AccidentTracker = ({ darkMode }) => {
+  const { loading } = useInitialLoad();
   const card = darkMode
     ? 'bg-[#1A2235] border-[#2A3441] text-white'
     : 'bg-white border-gray-200 text-gray-900';
@@ -52,6 +55,24 @@ const AccidentTracker = ({ darkMode }) => {
         <p className="text-gray-400 mt-1">Today's accident reports across Delhi NCR — real-time monitoring.</p>
       </header>
 
+      {loading ? (
+        <div className="space-y-6 flex-1 flex flex-col">
+          <div className="grid grid-cols-3 gap-4">
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+            <CardSkeleton darkMode={darkMode} />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+            <SkeletonBlock darkMode={darkMode} className="w-full min-h-[380px] rounded-xl" />
+            <div className={`${card} p-4 rounded-xl border shadow-lg space-y-3`}>
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <SkeletonBlock key={idx} darkMode={darkMode} className="h-14 w-full" />
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className={`${card} p-5 rounded-xl border shadow-lg`}>
@@ -162,6 +183,8 @@ const AccidentTracker = ({ darkMode }) => {
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

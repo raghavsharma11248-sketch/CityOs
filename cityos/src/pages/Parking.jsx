@@ -1,10 +1,13 @@
 import { Car } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useParking } from '../context/ParkingContext';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { SkeletonBlock } from '../components/ui/Skeleton';
 
 const Parking = ({ darkMode }) => {
   const { user } = useAuth();
   const { parkingSpots, toggleSpot, availableCount } = useParking();
+  const { loading } = useInitialLoad();
 
   const isCitizen = user?.role === 'citizen';
 
@@ -32,6 +35,23 @@ const Parking = ({ darkMode }) => {
       </header>
 
       {/* Summary Stats Card (Dono ko dikhega) */}
+      {loading ? (
+        <div className="space-y-8">
+          <div className={`${cardBg} p-6 rounded-xl border shadow-lg flex justify-between items-center`}>
+            <div className="space-y-2">
+              <SkeletonBlock darkMode={darkMode} className="h-6 w-52" />
+              <SkeletonBlock darkMode={darkMode} className="h-3 w-40" />
+            </div>
+            <SkeletonBlock darkMode={darkMode} className="h-12 w-24" />
+          </div>
+          <div className={`${cardBg} p-8 rounded-xl border shadow-lg grid grid-cols-2 md:grid-cols-4 gap-6`}>
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <SkeletonBlock key={idx} darkMode={darkMode} className="h-32 w-full rounded-xl" />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
       <div className={`${cardBg} p-6 rounded-xl border shadow-lg mb-8 flex justify-between items-center`}>
          <div>
            <h2 className="text-xl font-bold text-blue-400">Central Mall Parking Hub</h2>
@@ -74,6 +94,8 @@ const Parking = ({ darkMode }) => {
             })}
          </div>
       </div>
+        </>
+      )}
     </div>
   );
 };
