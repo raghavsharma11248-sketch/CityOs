@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, CheckCircle, Clock, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useIssues } from '../context/IssuesContext';

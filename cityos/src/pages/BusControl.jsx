@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Bus, CheckCircle, AlertTriangle, XCircle, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle, AlertTriangle, XCircle, RefreshCw } from 'lucide-react';
 
 const INITIAL_BUSES = [
   { id: 'DL-001', route: '101', from: 'ISBT Kashmere Gate', to: 'Dwarka Sector 21',  status: 'On Time',  delay: 0,  passengers: 42, driver: 'Ram Singh'    },

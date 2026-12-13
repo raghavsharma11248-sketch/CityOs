@@ -73,8 +73,8 @@ const AccidentTracker = ({ darkMode }) => {
         <div className={`${card} rounded-xl border shadow-lg overflow-hidden relative z-0`} style={{ minHeight: '380px' }}>
           <MapContainer center={[28.6139, 77.2090]} zoom={11} style={{ height: '100%', width: '100%', minHeight: '380px' }}>
             <TileLayer
-              url="https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
-              attribution='&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
 
             {ACCIDENTS.map(acc => (

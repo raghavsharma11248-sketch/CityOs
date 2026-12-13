@@ -1,11 +1,10 @@
-import React from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { IssuesProvider } from './context/IssuesContext';
 import { ParkingProvider } from './context/ParkingContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import Sidebar from './components/layout/Sidebar';
-import { useState, useEffect } from 'react';
 
 import Login              from './pages/Login';
 import Dashboard          from './pages/Dashboard';

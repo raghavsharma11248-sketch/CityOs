@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState } from 'react';
 
 // Mock users — yahi "database" hai abhi ke liye
 const MOCK_USERS = [
@@ -9,15 +10,18 @@ const MOCK_USERS = [
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-
   // App start pe localStorage check karo — Remember Me ke liye
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('cityos_user');
     if (savedUser) {
-      setUser(JSON.parse(savedUser));
+      try {
+        return JSON.parse(savedUser);
+      } catch {
+        return null;
+      }
     }
-  }, []);
+    return null;
+  });
 
   // Login function — credentials validate karo, remember me handle karo
   const login = (email, password, rememberMe = false) => {

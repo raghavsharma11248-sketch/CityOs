@@ -1,4 +1,3 @@
-import React from 'react';
 import { User, Moon, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Car } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useParking } from '../context/ParkingContext';

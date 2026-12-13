@@ -19,3 +19,8 @@ body {
   background: #2A3441;
   border-radius: 10px;
 }
+
+/* Dark theme filter for OpenStreetMap tiles so maps work on Vercel without API keys */
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
