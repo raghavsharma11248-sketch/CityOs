@@ -23,7 +23,7 @@ const Login = () => {
     return null;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -31,15 +31,14 @@ const Login = () => {
     if (validationError) { setError(validationError); return; }
 
     setLoading(true);
-    setTimeout(() => {
-      const result = login(email, password, rememberMe);
-      setLoading(false);
-      if (result.success) {
-        navigate('/');          // Login ke baad Dashboard pe le jao
-      } else {
-        setError(result.error); // Wrong creds — error dikhao
-      }
-    }, 700);
+    const result = await login(email, password, rememberMe);
+    setLoading(false);
+
+    if (result.success) {
+      navigate('/');          // Login ke baad Dashboard pe le jao
+    } else {
+      setError(result.error); // Wrong creds — error dikhao
+    }
   };
 
   return (

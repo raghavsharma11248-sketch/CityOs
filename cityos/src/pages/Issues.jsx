@@ -2,33 +2,37 @@ import { useState } from 'react';
 import { AlertCircle, CheckCircle, Clock, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useIssues } from '../context/IssuesContext';
-import { useInitialLoad } from '../hooks/useInitialLoad';
 import { SkeletonBlock, CardSkeleton } from '../components/ui/Skeleton';
+import ErrorState from '../components/ui/ErrorState';
 
 const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved'];
 
 const Issues = ({ darkMode }) => {
   const { user } = useAuth();
-  const { issues, addIssue, updateStatus, stats } = useIssues();
-  const { loading } = useInitialLoad();
+  const { issues, loading, error, refetch, addIssue, updateStatus, stats } = useIssues();
   const isAdmin = user?.role === 'admin';
 
-  const [showModal, setShowModal] = useState(false);
-  const [title, setTitle]         = useState('');
-  const [location, setLocation]   = useState('');
-  const [dropdownOpen, setDropdownOpen] = useState(null); // issue id jiska dropdown open hai
+  const [showModal, setShowModal]       = useState(false);
+  const [title, setTitle]               = useState('');
+  const [location, setLocation]         = useState('');
+  const [submitting, setSubmitting]     = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(null);
 
   const card = darkMode
     ? 'bg-[#1A2235] border-[#2A3441] text-white'
     : 'bg-white border-gray-200 text-gray-900';
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault();
-    if (title && location) {
-      addIssue(title, location);
+    if (!title || !location) return;
+    setSubmitting(true);
+    try {
+      await addIssue(title, location, user?.role || 'citizen');
       setTitle('');
       setLocation('');
       setShowModal(false);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -80,100 +84,102 @@ const Issues = ({ darkMode }) => {
             ))}
           </div>
         </div>
+      ) : error ? (
+        <ErrorState message={error} onRetry={refetch} darkMode={darkMode} />
       ) : (
         <>
-      {/* ── Admin only: Stats Cards ── */}
-      {isAdmin && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div className={`${card} p-5 rounded-xl border shadow-lg`}>
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Total</p>
-            <p className="text-3xl font-bold text-blue-400">{stats.total}</p>
-          </div>
-          <div className={`${card} p-5 rounded-xl border shadow-lg`}>
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Open</p>
-            <p className="text-3xl font-bold text-red-400">{stats.open}</p>
-          </div>
-          <div className={`${card} p-5 rounded-xl border shadow-lg`}>
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">In Progress</p>
-            <p className="text-3xl font-bold text-yellow-400">{stats.inProgress}</p>
-          </div>
-          <div className={`${card} p-5 rounded-xl border shadow-lg`}>
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Resolved</p>
-            <p className="text-3xl font-bold text-green-400">{stats.resolved}</p>
-          </div>
-
-          {/* Progress bar */}
-          <div className={`col-span-2 md:col-span-4 ${card} p-5 rounded-xl border shadow-lg`}>
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-bold">Overall Resolution Progress</span>
-              <span className="text-green-400 font-bold">{stats.percent}%</span>
-            </div>
-            <div className="w-full bg-white/10 rounded-full h-3">
-              <div
-                className="bg-green-500 h-3 rounded-full transition-all duration-500"
-                style={{ width: `${stats.percent}%` }}
-              />
-            </div>
-            <p className="text-xs text-gray-400 mt-2">{stats.resolved} out of {stats.total} issues resolved</p>
-          </div>
-        </div>
-      )}
-
-      {/* ── Issues List ── */}
-      <div className={`${card} rounded-xl border shadow-lg overflow-hidden`}>
-        <div className={`p-6 border-b ${darkMode ? 'border-[#2A3441]' : 'border-gray-200'}`}>
-          <h2 className="text-xl font-bold">Recent Reports ({issues.length})</h2>
-        </div>
-
-        <div className={`divide-y ${darkMode ? 'divide-[#2A3441]' : 'divide-gray-200'}`}>
-          {issues.map((issue) => (
-            <div key={issue.id} className="p-6 hover:bg-white/5 transition-colors flex items-center justify-between gap-4">
-              <div className="flex items-start gap-4">
-                <div className="mt-1">{getStatusIcon(issue.status)}</div>
-                <div>
-                  <h3 className="font-bold text-lg">{issue.title}</h3>
-                  <p className="text-gray-400 text-sm mt-1">{issue.location} • Reported {issue.time}</p>
-                  <p className="text-gray-500 text-xs mt-1">Ticket ID: {issue.id}</p>
-                </div>
+          {/* ── Admin only: Stats Cards ── */}
+          {isAdmin && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              <div className={`${card} p-5 rounded-xl border shadow-lg`}>
+                <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Total</p>
+                <p className="text-3xl font-bold text-blue-400">{stats.total}</p>
+              </div>
+              <div className={`${card} p-5 rounded-xl border shadow-lg`}>
+                <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Open</p>
+                <p className="text-3xl font-bold text-red-400">{stats.open}</p>
+              </div>
+              <div className={`${card} p-5 rounded-xl border shadow-lg`}>
+                <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">In Progress</p>
+                <p className="text-3xl font-bold text-yellow-400">{stats.inProgress}</p>
+              </div>
+              <div className={`${card} p-5 rounded-xl border shadow-lg`}>
+                <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">Resolved</p>
+                <p className="text-3xl font-bold text-green-400">{stats.resolved}</p>
               </div>
 
-              {/* Admin: dropdown to change status | Citizen: just badge */}
-              {isAdmin ? (
-                <div className="relative flex-shrink-0">
-                  <button
-                    onClick={() => setDropdownOpen(dropdownOpen === issue.id ? null : issue.id)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${getStatusBadge(issue.status)}`}
-                  >
-                    {issue.status}
-                    <ChevronDown size={14} />
-                  </button>
-                  {dropdownOpen === issue.id && (
-                    <div className={`absolute right-0 mt-1 w-40 rounded-xl border shadow-2xl z-20 overflow-hidden ${
-                      darkMode ? 'bg-[#1A2235] border-[#2A3441]' : 'bg-white border-gray-200'
-                    }`}>
-                      {STATUS_OPTIONS.map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => { updateStatus(issue.id, s); setDropdownOpen(null); }}
-                          className={`w-full text-left px-4 py-2 text-sm transition-colors hover:bg-white/5 ${
-                            issue.status === s ? 'text-blue-400 font-bold' : 'text-gray-400'
-                          }`}
-                        >
-                          {s}
-                        </button>
-                      ))}
+              {/* Progress bar */}
+              <div className={`col-span-2 md:col-span-4 ${card} p-5 rounded-xl border shadow-lg`}>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm font-bold">Overall Resolution Progress</span>
+                  <span className="text-green-400 font-bold">{stats.percent}%</span>
+                </div>
+                <div className="w-full bg-white/10 rounded-full h-3">
+                  <div
+                    className="bg-green-500 h-3 rounded-full transition-all duration-500"
+                    style={{ width: `${stats.percent}%` }}
+                  />
+                </div>
+                <p className="text-xs text-gray-400 mt-2">{stats.resolved} out of {stats.total} issues resolved</p>
+              </div>
+            </div>
+          )}
+
+          {/* ── Issues List ── */}
+          <div className={`${card} rounded-xl border shadow-lg overflow-hidden`}>
+            <div className={`p-6 border-b ${darkMode ? 'border-[#2A3441]' : 'border-gray-200'}`}>
+              <h2 className="text-xl font-bold">Recent Reports ({issues.length})</h2>
+            </div>
+
+            <div className={`divide-y ${darkMode ? 'divide-[#2A3441]' : 'divide-gray-200'}`}>
+              {issues.map((issue) => (
+                <div key={issue.id} className="p-6 hover:bg-white/5 transition-colors flex items-center justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <div className="mt-1">{getStatusIcon(issue.status)}</div>
+                    <div>
+                      <h3 className="font-bold text-lg">{issue.title}</h3>
+                      <p className="text-gray-400 text-sm mt-1">{issue.location} • Reported {issue.time}</p>
+                      <p className="text-gray-500 text-xs mt-1">Ticket ID: {issue.id}</p>
                     </div>
+                  </div>
+
+                  {/* Admin: dropdown to change status | Citizen: just badge */}
+                  {isAdmin ? (
+                    <div className="relative flex-shrink-0">
+                      <button
+                        onClick={() => setDropdownOpen(dropdownOpen === issue.id ? null : issue.id)}
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${getStatusBadge(issue.status)}`}
+                      >
+                        {issue.status}
+                        <ChevronDown size={14} />
+                      </button>
+                      {dropdownOpen === issue.id && (
+                        <div className={`absolute right-0 mt-1 w-40 rounded-xl border shadow-2xl z-20 overflow-hidden ${
+                          darkMode ? 'bg-[#1A2235] border-[#2A3441]' : 'bg-white border-gray-200'
+                        }`}>
+                          {STATUS_OPTIONS.map((s) => (
+                            <button
+                              key={s}
+                              onClick={() => { updateStatus(issue.id, s); setDropdownOpen(null); }}
+                              className={`w-full text-left px-4 py-2 text-sm transition-colors hover:bg-white/5 ${
+                                issue.status === s ? 'text-blue-400 font-bold' : 'text-gray-400'
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <span className={`flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadge(issue.status)}`}>
+                      {issue.status}
+                    </span>
                   )}
                 </div>
-              ) : (
-                <span className={`flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadge(issue.status)}`}>
-                  {issue.status}
-                </span>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
         </>
       )}
 
@@ -204,8 +210,12 @@ const Issues = ({ darkMode }) => {
                   className="w-full bg-[#0B0F19] border border-[#2A3441] rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
-              <button type="submit" className="w-full bg-blue-600 py-2 rounded-lg font-medium text-white hover:bg-blue-500 transition-colors mt-2">
-                Submit Report
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-blue-600 py-2 rounded-lg font-medium text-white hover:bg-blue-500 disabled:bg-blue-600/50 transition-colors mt-2"
+              >
+                {submitting ? 'Submitting...' : 'Submit Report'}
               </button>
             </form>
           </div>

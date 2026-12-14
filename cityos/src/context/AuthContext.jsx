@@ -1,11 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from 'react';
-
-// Mock users — yahi "database" hai abhi ke liye
-const MOCK_USERS = [
-  { id: 1, email: 'admin@cityos.gov',  password: 'admin123',   role: 'admin',   name: 'Raghav Sharma' },
-  { id: 2, email: 'citizen@delhi.in',  password: 'citizen123', role: 'citizen', name: 'Delhi Citizen' },
-];
+import { api } from '../services/mockApi';
 
 const AuthContext = createContext(null);
 
@@ -23,24 +18,20 @@ export const AuthProvider = ({ children }) => {
     return null;
   });
 
-  // Login function — credentials validate karo, remember me handle karo
-  const login = (email, password, rememberMe = false) => {
-    const found = MOCK_USERS.find(
-      (u) => u.email === email && u.password === password
-    );
+  // Async login via Mock API
+  const login = async (email, password, rememberMe = false) => {
+    try {
+      const userData = await api.auth.login(email, password);
+      setUser(userData);
 
-    if (!found) {
-      return { success: false, error: 'Invalid email or password.' };
+      if (rememberMe) {
+        localStorage.setItem('cityos_user', JSON.stringify(userData));
+      }
+
+      return { success: true, role: userData.role };
+    } catch (err) {
+      return { success: false, error: err.message || 'Authentication failed.' };
     }
-
-    const userData = { id: found.id, email: found.email, role: found.role, name: found.name };
-    setUser(userData);
-
-    if (rememberMe) {
-      localStorage.setItem('cityos_user', JSON.stringify(userData));
-    }
-
-    return { success: true, role: found.role };
   };
 
   // Logout — state aur localStorage dono clear karo
