@@ -79,12 +79,12 @@ const ElectricityMonitor = ({ darkMode }) => {
               <p className="text-xs text-gray-500 mt-1">zones operating fine</p>
             </div>
             <div className={`${card} p-5 rounded-xl border shadow-lg`}>
-              <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">🟡 Fluctuating</p>
+              <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">🟡 Fluctuating!</p>
               <p className="text-4xl font-bold text-yellow-400">{fluctuatingCount}</p>
-              <p className="text-xs text-gray-500 mt-1">zones unstable</p>
+              <p className="text-xs text-gray-500 mt-1">zones unstabl!1</p>
             </div>
             <div className={`${card} p-5 rounded-xl border shadow-lg`}>
-              <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">🔴 Outage</p>
+              <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">🔴 Outage!</p>
               <p className="text-4xl font-bold text-red-400">{outageCount}</p>
               <p className="text-xs text-gray-500 mt-1">zones down</p>
             </div>
